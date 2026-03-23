@@ -9,6 +9,7 @@ and ensure your code is PEP-8 compliant, including docstrings.
 Fitting should be done with only 1 target variable and 1 feature variable,
 likewise, clustering should be done with only 2 variables.
 """
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -30,8 +31,8 @@ def plot_relational_plot(df):
 
 def plot_categorical_plot(df):
     fig, ax = plt.subplots()
-    sns.histplot(df['Caloric Value'], bins=20, kde=True, ax=ax)
-    ax.set_title('Distribution of Caloric Value')
+    sns.histplot(df['Caloric Value'], kde=True, ax=ax)
+    ax.set_title('Distribution of Calories')
     plt.savefig('categorical_plot.png')
     return
 
@@ -39,7 +40,7 @@ def plot_categorical_plot(df):
 def plot_statistical_plot(df):
     fig, ax = plt.subplots()
     sns.boxplot(y=df['Caloric Value'], ax=ax)
-    ax.set_title('Boxplot of Caloric Value')
+    ax.set_title('Boxplot of Calories')
     plt.savefig('statistical_plot.png')
     return
 
@@ -53,15 +54,11 @@ def statistical_analysis(df, col: str):
 
 
 def preprocessing(df):
-    # Drop unnecessary index columns
-    df = df.drop(columns=['Unnamed: 0', 'Unnamed: 0.1'], errors='ignore')
-
-    # Quick checks
     print(df.head())
     print(df.describe())
     print(df.corr(numeric_only=True))
 
-    # Drop missing values
+    df = df.drop(columns=['Unnamed: 0', 'Unnamed: 0.1'], errors='ignore')
     df = df.dropna()
 
     return df
@@ -75,18 +72,18 @@ def writing(moments, col):
           f'Excess Kurtosis = {moments[3]:.2f}.')
 
     if moments[2] > 0:
-        skewness = "right skewed"
+        skewness = 'right skewed'
     elif moments[2] < 0:
-        skewness = "left skewed"
+        skewness = 'left skewed'
     else:
-        skewness = "not skewed"
+        skewness = 'not skewed'
 
     if moments[3] > 0:
-        kurt = "leptokurtic"
+        kurt = 'leptokurtic'
     elif moments[3] < 0:
-        kurt = "platykurtic"
+        kurt = 'platykurtic'
     else:
-        kurt = "mesokurtic"
+        kurt = 'mesokurtic'
 
     print(f'The data is {skewness} and {kurt}.')
     return
@@ -107,6 +104,7 @@ def perform_clustering(df, col1, col2):
         ax.plot(k_range, inertia, marker='o')
         ax.set_title('Elbow Method')
         plt.savefig('elbow_plot.png')
+        return
 
     def one_silhouette_inertia(data):
         model = KMeans(n_clusters=3, random_state=42)
@@ -115,35 +113,32 @@ def perform_clustering(df, col1, col2):
         _inertia = model.inertia_
         return _score, _inertia
 
-    # Gather data
     data = df[[col1, col2]]
 
-    # Scale data
     scaler = StandardScaler()
     data_scaled = scaler.fit_transform(data)
 
-    # Find best clusters
     score, inertia = one_silhouette_inertia(data_scaled)
     print(f'Silhouette Score: {score:.2f}, Inertia: {inertia:.2f}')
 
     plot_elbow_method(data_scaled)
 
-    # Final clustering
     kmeans = KMeans(n_clusters=3, random_state=42)
     labels = kmeans.fit_predict(data_scaled)
 
     centres = scaler.inverse_transform(kmeans.cluster_centers_)
     xkmeans = centres[:, 0]
     ykmeans = centres[:, 1]
+    cenlabels = labels
 
-    return labels, data, xkmeans, ykmeans, labels
+    return labels, data, xkmeans, ykmeans, cenlabels
 
 
 def plot_clustered_data(labels, data, xkmeans, ykmeans, centre_labels):
     fig, ax = plt.subplots()
     scatter = ax.scatter(data.iloc[:, 0], data.iloc[:, 1], c=labels)
     ax.scatter(xkmeans, ykmeans, marker='x', s=100)
-    ax.set_title('Clustered Data')
+    ax.set_title('Clustering Result')
     plt.savefig('clustering.png')
     return
 
@@ -167,7 +162,7 @@ def plot_fitted_data(data, x, y):
     fig, ax = plt.subplots()
     ax.scatter(data.iloc[:, 0], data.iloc[:, 1])
     ax.plot(x, y)
-    ax.set_title('Fitted Data (Linear Regression)')
+    ax.set_title('Fitted Line')
     plt.savefig('fitting.png')
     return
 
