@@ -36,7 +36,7 @@ def plot_relational_plot(df):
 
 def plot_categorical_plot(df):
     fig, ax = plt.subplots()
-  sns.histplot(df['Caloric Value'], kde=True)
+    sns.histplot(df['Caloric Value'], kde=True, ax=ax)
 
     ax.set_title('Distribution of Caloric Value')
     ax.set_xlabel('Caloric Value')
