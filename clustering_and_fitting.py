@@ -36,7 +36,7 @@ def plot_relational_plot(df):
 
 def plot_categorical_plot(df):
     fig, ax = plt.subplots()
-    sns.countplot(x='Category', data=df)
+   sns.countplot(x='Category', data=df)
 
     ax.set_title('Distribution of Caloric Value')
     ax.set_xlabel('Caloric Value')
